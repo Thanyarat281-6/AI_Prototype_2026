@@ -4,11 +4,11 @@ import sys
 #import pandas as pd
 
 app = Flask(__name__)
+
 @app.route("/")  #บอกว่าเรียกใช้ web ไหน
 def helloworld():
     return "Hello, World! Thanyarat"
 
-app = Flask(__name__)
 @app.route("/aiprototype")  #บอกว่าเรียกใช้ web ไหน
 def hellokku():
     return """<h1>AI Prototye</h1> <h2>department at statistics, Khon Kaen University"""
