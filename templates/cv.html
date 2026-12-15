@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ cv.name }} | CV</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">in</div>
+      <input class="search" id="search" type="search" placeholder="Search this profile (skills, experience...)">
+      <button class="icon-btn" id="themeBtn" title="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="col-main">
+
+      <!-- Profile card -->
+      <section class="card profile">
+        <div class="banner"></div>
+        <div class="avatar">{{ cv.initials }}</div>
+        <div class="profile-body">
+          <h1>{{ cv.name }}</h1>
+          <p class="headline">{{ cv.headline }}</p>
+          <p class="muted">{{ cv.location }} · <a href="#contact" class="link">Contact info</a></p>
+          <p class="muted"><strong>{{ cv.connections }}</strong> connections</p>
+          <div class="actions">
+            <button class="btn primary" id="connectBtn">Connect</button>
+            <a class="btn outline" href="mailto:{{ cv.contact.email }}">Message</a>
+            <button class="btn outline" onclick="window.print()">Save as PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="card searchable" id="about">
+        <h2>About</h2>
+        <p class="clamp" id="aboutText">{{ cv.about }}</p>
+        <button class="link-btn" id="moreBtn">…see more</button>
+      </section>
+
+      <!-- Experience -->
+      <section class="card" id="experience">
+        <h2>Experience</h2>
+        {% for e in cv.experience %}
+        <div class="item searchable">
+          <div class="logo-sq">{{ e.org[0] }}</div>
+          <div>
+            <h3>{{ e.role }}</h3>
+            <p>{{ e.org }}</p>
+            <p class="muted">{{ e.period }} · {{ e.place }}</p>
+            <ul>{% for d in e.desc %}<li>{{ d }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Education -->
+      <section class="card" id="education">
+        <h2>Education</h2>
+        {% for e in cv.education %}
+        <div class="item searchable">
+          <div class="logo-sq">{{ e.school[0] }}</div>
+          <div>
+            <h3>{{ e.school }}</h3>
+            <p>{{ e.degree }}</p>
+            <p class="muted">{{ e.period }}</p>
+            <p class="muted">{{ e.desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Projects -->
+      <section class="card" id="projects">
+        <h2>Projects</h2>
+        {% for p in cv.projects %}
+        <div class="item searchable">
+          <div class="logo-sq alt">{{ loop.index }}</div>
+          <div>
+            <h3>{{ p.name }}</h3>
+            <p>{{ p.desc }}</p>
+            <p>{% for t in p.tech %}<span class="chip">{{ t }}</span>{% endfor %}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Skills -->
+      <section class="card" id="skills">
+        <h2>Skills</h2>
+        <div class="tabs">
+          <button class="tab active" data-group="all">All</button>
+          {% for g in cv.skills | map(attribute='group') | unique %}
+          <button class="tab" data-group="{{ g }}">{{ g }}</button>
+          {% endfor %}
+        </div>
+        {% for s in cv.skills %}
+        <div class="skill searchable" data-group="{{ s.group }}">
+          <div class="skill-head"><span>{{ s.name }}</span><span class="muted">{{ s.level }}%</span></div>
+          <div class="bar"><div class="fill" data-level="{{ s.level }}"></div></div>
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="col-side">
+      <section class="card" id="contact">
+        <h2>Contact</h2>
+        <p><span class="muted">Email</span><br>{{ cv.contact.email }}</p>
+        <p><span class="muted">LinkedIn</span><br>{{ cv.contact.linkedin }}</p>
+        <p><span class="muted">GitHub</span><br>{{ cv.contact.github }}</p>
+        <p><span class="muted">Phone</span><br>{{ cv.contact.phone }}</p>
+      </section>
+      <section class="card">
+        <h2>Languages</h2>
+        {% for l in cv.languages %}
+        <p><strong>{{ l.name }}</strong><br><span class="muted">{{ l.level }}</span></p>
+        {% endfor %}
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">© {{ cv.name }} · Built with Flask, HTML, CSS &amp; JavaScript</footer>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
