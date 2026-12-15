@@ -27,11 +27,11 @@ a { color: inherit; text-decoration: none; }
 .muted { color: var(--muted); font-size: 14px; margin: 2px 0; }
 
 .profile { padding: 0; overflow: hidden; position: relative; }
-.banner { height: 160px; background: linear-gradient(120deg, #0a66c2, #70b5f9 60%, #a0d8ef); }
+.banner { height: 160px; background: linear-gradient(120deg, #0a66c2, #70b5f9 60%, #a0d8ef) center/cover; }
 .avatar {
   position: absolute; top: 80px; left: 24px; width: 144px; height: 144px; border-radius: 50%;
   background: #d0e4f7; color: var(--blue); border: 4px solid var(--card);
-  display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 700;
+  object-fit: cover;
 }
 .profile-body { padding: 76px 24px 20px; }
 .profile h1 { margin: 0; font-size: 26px; }
