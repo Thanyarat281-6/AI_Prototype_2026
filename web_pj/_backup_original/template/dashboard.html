@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ p.name }} | Project Progress</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+  {% set owner_name = {'w': p.members[0].name.split(' ')[0], 't': p.members[1].name.split(' ')[0], 'both': 'ทำด้วยกัน', 'team': 'ทีม/หมอ/อาจารย์'} %}
+  {% set status_th = {'done': 'เสร็จแล้ว', 'doing': 'กำลังทำ', 'todo': 'ยังไม่เริ่ม'} %}
+
+  <!-- ===== Header ===== -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="badge">{{ p.phase }}</span>
+        <h1>{{ p.name }}</h1>
+        <p class="th">{{ p.title_th }}</p>
+        <p class="en">{{ p.title_en }}</p>
+        <p class="org">{{ p.org }} · ร่วมกับ{{ p.partner }}</p>
+      </div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" data-pct="{{ s.overall }}"/>
+        </svg>
+        <div class="ring-label"><span class="ring-num"><span id="ringNum">0</span>%</span><small>ความคืบหน้ารวม</small></div>
+      </div>
+    </div>
+    <button id="themeToggle" class="theme-btn" title="สลับโหมดสว่าง/มืด">🌙</button>
+  </header>
+
+  <main class="wrap">
+    <!-- ===== Stat cards ===== -->
+    <section class="stats">
+      <div class="stat done"><b>{{ s.count.done }}</b><span>งานเสร็จแล้ว</span></div>
+      <div class="stat doing"><b>{{ s.count.doing }}</b><span>กำลังทำ</span></div>
+      <div class="stat todo"><b>{{ s.count.todo }}</b><span>ยังไม่เริ่ม</span></div>
+      {% for d in p.data %}
+      <div class="stat info"><b>{{ d.value }}</b><span>{{ d.label }}</span></div>
+      {% endfor %}
+    </section>
+
+    <div class="grid-2">
+      <!-- ===== Members ===== -->
+      <section class="card">
+        <h2>สมาชิก</h2>
+        {% for m in s.members %}
+        <div class="member">
+          <div class="avatar a-{{ m.id }}">{{ m.initial }}</div>
+          <div class="member-body">
+            <div class="row"><h3>{{ m.name }}</h3><span class="muted">{{ m.done }}/{{ m.total }} งาน</span></div>
+            <p class="muted small">{{ m.role }}</p>
+            <div class="bar"><div class="fill a-{{ m.id }}" data-pct="{{ m.pct }}"></div></div>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- ===== Progress by phase ===== -->
+      <section class="card">
+        <h2>ความคืบหน้าแต่ละส่วน</h2>
+        {% for g in s.groups %}
+        <div class="phase">
+          <div class="row"><span>{{ g.name }}</span><b>{{ g.pct }}%</b></div>
+          <div class="bar"><div class="fill {% if g.pct == 100 %}ok{% endif %}" data-pct="{{ g.pct }}"></div></div>
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    <!-- ===== Models ===== -->
+    <section class="card">
+      <h2>สถานะการรันโมเดล Registration</h2>
+      <div class="models">
+        {% for md in p.models %}
+        <div class="model {{ md.status }}">
+          <span class="code">{{ md.code }}</span>
+          <span class="pill {{ md.status }}">{{ status_th[md.status] }}</span>
+          <p class="small">{{ md.note }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== Task board ===== -->
+    <section class="card">
+      <div class="row board-head">
+        <h2>บอร์ดงาน</h2>
+        <div class="chips" id="filters">
+          <button class="chip active" data-owner="all">ทั้งหมด</button>
+          <button class="chip" data-owner="w">{{ owner_name['w'] }}</button>
+          <button class="chip" data-owner="t">{{ owner_name['t'] }}</button>
+          <button class="chip" data-owner="both">ทำด้วยกัน</button>
+          <button class="chip" data-owner="team">ทีม/หมอ</button>
+        </div>
+      </div>
+      <div class="board">
+        {% for st in ['done', 'doing', 'todo'] %}
+        <div class="col col-{{ st }}">
+          <h3><span class="dot {{ st }}"></span>{{ status_th[st] }} <span class="cnt" data-col="{{ st }}"></span></h3>
+          {% for t in p.tasks if t.status == st %}
+          <div class="task" data-owner="{{ t.owner }}">
+            <span class="group">{{ t.group }}</span>
+            <p>{{ t.title }}</p>
+            <span class="owner o-{{ t.owner }}">{{ owner_name[t.owner] }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== Timeline ===== -->
+    <section class="card">
+      <h2>เส้นทางโครงงาน</h2>
+      <ol class="timeline">
+        {% for g in s.groups %}
+        <li class="{% if g.pct == 100 %}done{% elif g.pct > 0 %}doing{% else %}todo{% endif %}">
+          <b>{{ g.name }}</b>
+          <ul>{% for t in g.tasks %}<li class="{{ t.status }}">{{ t.title }}</li>{% endfor %}</ul>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    อัปเดตล่าสุด {{ p.updated }} · <a href="{{ url_for('home') }}">← หน้าโปรเจค</a> ·
+    <a href="{{ url_for('api') }}">JSON API</a>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

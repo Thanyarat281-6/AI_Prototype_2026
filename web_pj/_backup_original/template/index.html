@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project {{ p.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/showcase.css') }}">
+</head>
+<body>
+  {% set status_th = {'done': 'เสร็จแล้ว', 'doing': 'กำลังทำ', 'todo': 'ยังไม่เริ่ม'} %}
+
+  <!-- พื้นหลังวงกลมเบลอ -->
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <!-- ===== Floating nav ===== -->
+  <nav class="nav" id="nav">
+    <a href="#top" class="brand"><i class="fa-solid fa-bone"></i> {{ p.name }}</a>
+    <div class="nav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#progress">Progress</a>
+      <a href="#team">Team</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#milestones">Milestones</a>
+    </div>
+  </nav>
+
+  <!-- ===== Hero ===== -->
+  <header class="hero" id="top">
+    <span class="pill">PROJECT {{ p.name | upper }}</span>
+    <h1 class="grad-text">{{ p.title_th }}</h1>
+    <p class="subtitle">{{ p.title_en }}</p>
+    <p class="org"><i class="fa-solid fa-building-columns"></i> {{ p.org }}<br>
+      <i class="fa-solid fa-hospital"></i> ร่วมกับ{{ p.partner }}</p>
+    <a href="#abstract" class="scroll-down" aria-label="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></a>
+  </header>
+
+  <main>
+    <!-- ===== Abstract ===== -->
+    <section id="abstract" class="reveal">
+      <div class="glass abstract">
+        <h3><i class="fa-solid fa-quote-left"></i> Abstract</h3>
+        <p class="abs-text clamp" id="absText">{{ sc.abstract }}</p>
+        <button class="link-btn" id="absToggle">อ่านต่อ <i class="fa-solid fa-angle-down"></i></button>
+        <div class="keywords">
+          <b>Keywords:</b>
+          {% for k in sc.keywords %}<span class="kw">{{ k }}</span>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Main content links ===== -->
+    <section class="reveal">
+      <h2 class="section-title">Main Content</h2>
+      <div class="links">
+        {% for l in sc.links %}
+        <a class="link-card {% if l.url == '#' %}soon{% endif %}" href="{{ l.url }}">
+          <i class="{{ l.icon }}"></i>
+          <h4>{{ l.title }}</h4>
+          <p>{{ l.desc }}</p>
+          {% if l.url == '#' %}<span class="soon-tag">เร็ว ๆ นี้</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== Progress ===== -->
+    <section id="progress" class="reveal">
+      <h2 class="section-title">Project Progress</h2>
+      <p class="section-sub">{{ p.phase }} · อัปเดต {{ p.updated }}</p>
+      <div class="progress-grid">
+        <div class="glass ring-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="ring">
+              <defs>
+                <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0ea5b7"/><stop offset="100%" stop-color="#4f6bed"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" data-pct="{{ s.overall }}"/>
+            </svg>
+            <div class="ring-label"><span class="num"><span id="ringNum">0</span>%</span><small>ความคืบหน้ารวม</small></div>
+          </div>
+          <div class="mini-stats">
+            <div><b class="c-done">{{ s.count.done }}</b><span>เสร็จ</span></div>
+            <div><b class="c-doing">{{ s.count.doing }}</b><span>กำลังทำ</span></div>
+            <div><b class="c-todo">{{ s.count.todo }}</b><span>ยังไม่เริ่ม</span></div>
+          </div>
+        </div>
+
+        <div class="glass phases">
+          {% for g in s.groups %}
+          <div class="phase">
+            <div class="row"><span>{{ g.name }}</span><b>{{ g.pct }}%</b></div>
+            <div class="bar"><div class="fill {% if g.pct == 100 %}full{% endif %}" data-pct="{{ g.pct }}"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="models">
+        {% for md in p.models %}
+        <div class="glass model {{ md.status }}">
+          <span class="code">{{ md.code }}</span>
+          <span class="status {{ md.status }}">{{ status_th[md.status] }}</span>
+          <p>{{ md.note }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="center"><a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-table-columns"></i> ดูบอร์ดงานทั้งหมด</a></div>
+    </section>
+
+    <!-- ===== Team ===== -->
+    <section id="team" class="reveal">
+      <h2 class="section-title">Team Members</h2>
+      <div class="team">
+        {% for m in sc.team %}
+        <div class="member">
+          <div class="photo">
+            {% if m.photo %}
+              <img src="{{ url_for('static', filename='img/' ~ m.photo) }}" alt="{{ m.name }}">
+            {% else %}
+              <span>{{ m.initial }}</span>
+            {% endif %}
+          </div>
+          <span class="role">{{ m.role }}</span>
+          <h4>{{ m.name }}</h4>
+          <p>{{ m.duty }}</p>
+          {% if m.github %}<a class="gh" href="{{ m.github }}" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== Workflow ===== -->
+    <section id="workflow" class="reveal">
+      <h2 class="section-title">Workflow</h2>
+      <p class="section-sub">กดที่แต่ละขั้นเพื่อดูรายละเอียด</p>
+      <div class="flow">
+        {% for w in sc.workflow %}
+        <button class="step {{ w.status }} {% if loop.first %}active{% endif %}" data-idx="{{ loop.index0 }}">
+          <span class="step-num">{{ loop.index }}</span>
+          <i class="{{ w.icon }}"></i>
+          <span class="step-title">{{ w.title }}</span>
+          <span class="status {{ w.status }}">{{ status_th[w.status] }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="glass step-detail" id="stepDetail">
+        {% for w in sc.workflow %}
+        <div class="detail {% if not loop.first %}hidden{% endif %}" data-idx="{{ loop.index0 }}">
+          <h4><i class="{{ w.icon }}"></i> ขั้นที่ {{ loop.index }}: {{ w.title }}</h4>
+          <p>{{ w.desc }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== Milestones ===== -->
+    <section id="milestones" class="reveal">
+      <h2 class="section-title">Activities &amp; Milestones</h2>
+      <div class="carousel">
+        <button class="nav-btn prev" id="prevBtn" aria-label="ก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="track" id="track">
+          {% for a in sc.activities %}
+          <div class="slide">
+            <div class="slide-icon"><i class="{{ a.icon }}"></i></div>
+            <h4>{{ a.title }}</h4>
+            <p>{{ a.sub }}</p>
+          </div>
+          {% endfor %}
+          <div class="slide next-up">
+            <div class="slide-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+            <h4>Coming Next</h4>
+            <p>รันวิธี D3 · วัดผล TRE · นำเสนอโปรเจค 2</p>
+          </div>
+        </div>
+        <button class="nav-btn next" id="nextBtn" aria-label="ถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Project {{ p.name }} · Department of Statistics, Khon Kaen University
+    <br><a href="{{ url_for('api') }}">JSON API</a>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="กลับด้านบน"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <script src="{{ url_for('static', filename='js/showcase.js') }}"></script>
+</body>
+</html>
