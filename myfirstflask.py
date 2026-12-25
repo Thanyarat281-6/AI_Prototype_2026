@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify
 
 app = Flask(__name__)
 
@@ -87,6 +87,16 @@ def hellokku():
 def thanyarat_cv():
     return render_template("cv.html", cv=CV)
 
+@app.route('/receive_get', methods=['GET'])
+def web_service_API_GET():
+    msg = request.args.get('msg')
+    name = request.args.get('name')
+    print(f'the input message from GET is {msg} from {name}.')
+    return f'{msg} from {name} received !'
+
+@app.route("/api/ThanyaratCV")
+def thanyaratCv_api():
+    return jsonify(CV)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", debug=True, port=5005)
